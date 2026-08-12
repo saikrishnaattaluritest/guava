@@ -103,6 +103,49 @@ public class StringsTest extends TestCase {
     assertThrows(NullPointerException.class, () -> Strings.padEnd(null, 5, '0'));
   }
 
+  public void testPadBoth_noPadding() {
+    assertThat(Strings.padBoth("", 0, '-')).isSameInstanceAs("");
+    assertThat(Strings.padBoth("x", 0, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", 1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("xx", 0, '-')).isSameInstanceAs("xx");
+    assertThat(Strings.padBoth("xx", 2, '-')).isSameInstanceAs("xx");
+  }
+
+  public void testPadBoth_somePadding() {
+    assertThat(Strings.padBoth("", 1, '-')).isEqualTo("-");
+    assertThat(Strings.padBoth("", 2, '-')).isEqualTo("--");
+    assertThat(Strings.padBoth("x", 2, '-')).isEqualTo("x-");
+    assertThat(Strings.padBoth("x", 3, '-')).isEqualTo("-x-");
+    assertThat(Strings.padBoth("xx", 3, '-')).isEqualTo("xx-");
+    assertThat(Strings.padBoth("xx", 5, '-')).isEqualTo("-xx--");
+  }
+
+  public void testPadBoth_negativeMinLength() {
+    assertThat(Strings.padBoth("x", -1, '-')).isSameInstanceAs("x");
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null() {
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, 5, '0'));
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null_nonPositiveMinLength() {
+    // The null check happens eagerly, before minLength is examined.
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, 0, '0'));
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, -5, '0'));
+  }
+
+  public void testPadBoth_evenAndOddTotalPadding() {
+    assertThat(Strings.padBoth("ab", 10, '*')).isEqualTo("****ab****");
+    assertThat(Strings.padBoth("ab", 9, '*')).isEqualTo("***ab****");
+  }
+
+  public void testPadBoth_doesNotSplitSurrogatePair() {
+    String surrogatePair = "𺲫"; // one code point, a 2-char surrogate pair in UTF-16
+    assertThat(Strings.padBoth(surrogatePair, 4, '-')).isEqualTo("-" + surrogatePair + "-");
+  }
+
   @SuppressWarnings("InlineMeInliner") // test of method that doesn't just delegate
   public void testRepeat() {
     String input = "20";
