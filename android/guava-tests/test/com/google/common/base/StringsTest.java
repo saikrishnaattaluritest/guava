@@ -103,6 +103,48 @@ public class StringsTest extends TestCase {
     assertThrows(NullPointerException.class, () -> Strings.padEnd(null, 5, '0'));
   }
 
+  public void testPadBoth_noPadding() {
+    assertThat(Strings.padBoth("", 0, '-')).isSameInstanceAs("");
+    assertThat(Strings.padBoth("x", 0, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", 1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("xx", 0, '-')).isSameInstanceAs("xx");
+    assertThat(Strings.padBoth("xx", 2, '-')).isSameInstanceAs("xx");
+  }
+
+  public void testPadBoth_somePadding() {
+    assertThat(Strings.padBoth("", 1, '-')).isEqualTo("-");
+    assertThat(Strings.padBoth("", 2, '-')).isEqualTo("--");
+    assertThat(Strings.padBoth("x", 2, '-')).isEqualTo("x-");
+    assertThat(Strings.padBoth("x", 3, '-')).isEqualTo("-x-");
+    assertThat(Strings.padBoth("x", 4, '-')).isEqualTo("-x--");
+    assertThat(Strings.padBoth("xx", 3, '-')).isEqualTo("xx-");
+  }
+
+  public void testPadBoth_negativeMinLength() {
+    assertThat(Strings.padBoth("x", -1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", Integer.MIN_VALUE, '-')).isSameInstanceAs("x");
+  }
+
+  public void testPadBoth_oddPaddingEvenLengthInput() {
+    assertThat(Strings.padBoth("xx", 5, '-')).isEqualTo("-xx--");
+    assertThat(Strings.padBoth("xxxx", 7, '-')).isEqualTo("-xxxx--");
+  }
+
+  public void testPadBoth_largeMinLength() {
+    String result = Strings.padBoth("mid", 101, '*');
+    assertThat(result).hasLength(101);
+    assertThat(result).contains("mid");
+  }
+
+  public void testPadBoth_specialPadChar() {
+    assertThat(Strings.padBoth("x", 3, '\0')).isEqualTo("\0x\0");
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null() {
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, 5, '0'));
+  }
+
   @SuppressWarnings("InlineMeInliner") // test of method that doesn't just delegate
   public void testRepeat() {
     String input = "20";
