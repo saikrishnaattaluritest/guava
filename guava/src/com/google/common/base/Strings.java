@@ -135,6 +135,44 @@ public final class Strings {
   }
 
   /**
+   * Returns a string, of length at least {@code minLength}, consisting of {@code string} prepended
+   * and appended with as many copies of {@code padChar} as are necessary to reach that length,
+   * centering {@code string} in the result with any extra padding character added on the right.
+   * For example,
+   *
+   * <ul>
+   *   <li>{@code padBoth("7", 5, '0')} returns {@code "00700"}
+   *   <li>{@code padBoth("2010", 3, '0')} returns {@code "2010"}
+   * </ul>
+   *
+   * <p>See {@link java.util.Formatter} for a richer set of formatting capabilities.
+   *
+   * @param string the string which should appear in the center of the result
+   * @param minLength the minimum length the resulting string must have. Can be zero or negative, in
+   *     which case the input string is always returned.
+   * @param padChar the character to insert on either side of the result until the minimum length
+   *     is reached
+   * @return the padded string
+   */
+  public static String padBoth(String string, int minLength, char padChar) {
+    checkNotNull(string); // eager for GWT.
+    if (string.length() >= minLength) {
+      return string;
+    }
+    int totalPadding = minLength - string.length();
+    int leftPadding = totalPadding / 2;
+    StringBuilder sb = new StringBuilder(minLength);
+    for (int i = 0; i < leftPadding; i++) {
+      sb.append(padChar);
+    }
+    sb.append(string);
+    for (int i = leftPadding + string.length(); i < minLength; i++) {
+      sb.append(padChar);
+    }
+    return sb.toString();
+  }
+
+  /**
    * Returns a string consisting of a specific number of concatenated copies of an input string. For
    * example, {@code repeat("hey", 3)} returns the string {@code "heyheyhey"}.
    *
