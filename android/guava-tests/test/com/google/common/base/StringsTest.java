@@ -103,6 +103,51 @@ public class StringsTest extends TestCase {
     assertThrows(NullPointerException.class, () -> Strings.padEnd(null, 5, '0'));
   }
 
+  public void testPadBoth_noPadding() {
+    assertThat(Strings.padBoth("", 0, '-')).isSameInstanceAs("");
+    assertThat(Strings.padBoth("x", 0, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", 1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("xx", 0, '-')).isSameInstanceAs("xx");
+    assertThat(Strings.padBoth("xx", 2, '-')).isSameInstanceAs("xx");
+  }
+
+  public void testPadBoth_somePadding() {
+    assertThat(Strings.padBoth("", 1, '-')).isEqualTo("-");
+    assertThat(Strings.padBoth("", 2, '-')).isEqualTo("--");
+    assertThat(Strings.padBoth("x", 2, '-')).isEqualTo("x-");
+    assertThat(Strings.padBoth("x", 3, '-')).isEqualTo("-x-");
+    assertThat(Strings.padBoth("xx", 3, '-')).isEqualTo("xx-");
+    assertThat(Strings.padBoth("x", 4, '-')).isEqualTo("-x--");
+  }
+
+  public void testPadBoth_evenPadding() {
+    assertThat(Strings.padBoth("", 4, '-')).isEqualTo("----");
+    assertThat(Strings.padBoth("xx", 6, '-')).isEqualTo("--xx--");
+  }
+
+  public void testPadBoth_largePadding() {
+    assertThat(Strings.padBoth("x", 11, '-')).isEqualTo("-----x-----");
+  }
+
+  public void testPadBoth_negativeMinLength() {
+    assertThat(Strings.padBoth("x", -1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", Integer.MIN_VALUE, '-')).isSameInstanceAs("x");
+  }
+
+  public void testPadBoth_emptyString() {
+    assertThat(Strings.padBoth("", -1, '-')).isSameInstanceAs("");
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null() {
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, 5, '0'));
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null_negativeMinLength() {
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, -1, '0'));
+  }
+
   @SuppressWarnings("InlineMeInliner") // test of method that doesn't just delegate
   public void testRepeat() {
     String input = "20";
