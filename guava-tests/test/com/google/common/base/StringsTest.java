@@ -103,6 +103,42 @@ public class StringsTest extends TestCase {
     assertThrows(NullPointerException.class, () -> Strings.padEnd(null, 5, '0'));
   }
 
+  public void testPadBoth_noPadding() {
+    assertThat(Strings.padBoth("", 0, '-')).isSameInstanceAs("");
+    assertThat(Strings.padBoth("x", 0, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", 1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("xx", 0, '-')).isSameInstanceAs("xx");
+    assertThat(Strings.padBoth("xx", 2, '-')).isSameInstanceAs("xx");
+  }
+
+  public void testPadBoth_somePadding() {
+    assertThat(Strings.padBoth("", 1, '-')).isEqualTo("-");
+    assertThat(Strings.padBoth("", 2, '-')).isEqualTo("--");
+    assertThat(Strings.padBoth("x", 2, '-')).isEqualTo("x-");
+    assertThat(Strings.padBoth("x", 3, '-')).isEqualTo("-x-");
+    assertThat(Strings.padBoth("xx", 3, '-')).isEqualTo("xx-");
+    assertThat(Strings.padBoth("7", 5, '0')).isEqualTo("00700");
+    assertThat(Strings.padBoth("7", 4, '0')).isEqualTo("0700");
+    assertThat(Strings.padBoth("ab", 5, '-')).isEqualTo("-ab--");
+  }
+
+  public void testPadBoth_negativeMinLength() {
+    assertThat(Strings.padBoth("x", -1, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("x", Integer.MIN_VALUE, '-')).isSameInstanceAs("x");
+    assertThat(Strings.padBoth("", Integer.MIN_VALUE, '-')).isSameInstanceAs("");
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null() {
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, 5, '0'));
+  }
+
+  @SuppressWarnings("nullness") // test of a bogus call
+  public void testPadBoth_null_negativeMinLengthStillThrows() {
+    // The null check must happen eagerly, before the minLength is examined.
+    assertThrows(NullPointerException.class, () -> Strings.padBoth(null, -1, '0'));
+  }
+
   @SuppressWarnings("InlineMeInliner") // test of method that doesn't just delegate
   public void testRepeat() {
     String input = "20";
